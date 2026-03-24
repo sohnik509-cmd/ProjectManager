@@ -1,0 +1,170 @@
+<?php
+include 'db.php';
+session_start();
+
+if(!isset($_SESSION['user_id'])){
+    header("Location: index.php");
+    exit();
+}
+
+$project_id = $_GET['project_id'];
+
+// Add Task
+if(isset($_POST['add_task'])){
+    $task = $_POST['task'];
+    mysqli_query($conn, "INSERT INTO tasks (project_id, task, status) 
+                         VALUES ('$project_id', '$task', 'pending')");
+}
+
+// Delete Task
+if(isset($_GET['delete'])){
+    $id = $_GET['delete'];
+    mysqli_query($conn, "DELETE FROM tasks WHERE id='$id'");
+}
+
+// Mark Complete
+if(isset($_GET['complete'])){
+    $id = $_GET['complete'];
+    mysqli_query($conn, "UPDATE tasks SET status='done' WHERE id='$id'");
+}
+
+// Edit Task
+if(isset($_POST['edit_task'])){
+    $id = $_POST['task_id'];
+    $new_task = $_POST['new_task'];
+
+    mysqli_query($conn, "UPDATE tasks SET task='$new_task' WHERE id='$id'");
+}
+
+// Fetch Tasks
+$tasks = mysqli_query($conn, "SELECT * FROM tasks WHERE project_id='$project_id'");
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manage Tasks</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f4f6f8;
+    margin: 0;
+}
+
+header {
+    background: #007BFF;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.container {
+    padding: 20px;
+}
+
+.form-box {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    background: #28a745;
+    color: white;
+    padding: 8px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #218838;
+}
+
+.task-card {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+.done {
+    text-decoration: line-through;
+    color: gray;
+}
+
+.actions a {
+    margin-right: 10px;
+    text-decoration: none;
+    color: #007BFF;
+}
+
+.actions a.delete {
+    color: red;
+}
+</style>
+
+</head>
+<body>
+
+<header>
+    <h2>Task Management</h2>
+    <a href="dashboard.php" style="color:white;">Back</a>
+</header>
+
+<div class="container">
+
+    <!-- Add Task -->
+    <div class="form-box">
+        <h3>Add New Task</h3>
+        <form method="POST">
+            <input type="text" name="task" placeholder="Enter task..." required>
+            <button name="add_task">Add Task</button>
+        </form>
+    </div>
+
+    <!-- Task List -->
+    <?php while($t = mysqli_fetch_assoc($tasks)) { ?>
+        <div class="task-card">
+
+            <!-- Task Name -->
+            <h4 class="<?php echo $t['status']=='done' ? 'done' : ''; ?>">
+                <?php echo $t['task']; ?>
+            </h4>
+
+            <!-- Actions -->
+            <div class="actions">
+                <?php if($t['status'] != 'done') { ?>
+                    <a href="?project_id=<?php echo $project_id; ?>&complete=<?php echo $t['id']; ?>">Complete</a>
+                <?php } ?>
+
+                <a href="?project_id=<?php echo $project_id; ?>&delete=<?php echo $t['id']; ?>" class="delete">Delete</a>
+            </div>
+
+            <!-- Edit Form -->
+            <form method="POST">
+                <input type="hidden" name="task_id" value="<?php echo $t['id']; ?>">
+                <input type="text" name="new_task" placeholder="Edit task...">
+                <button name="edit_task">Update</button>
+            </form>
+
+        </div>
+    <?php } ?>
+
+</div>
+
+</body>
+</html>

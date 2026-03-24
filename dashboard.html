@@ -1,0 +1,140 @@
+<?php
+include 'db.php';
+session_start();
+
+// Check login
+if(!isset($_SESSION['user_id'])){
+    header("Location: index.php");
+    exit();
+}
+
+$user_id = $_SESSION['user_id'];
+$username = $_SESSION['username'];
+
+// Add Project
+if(isset($_POST['add_project'])){
+    $title = $_POST['title'];
+    $desc = $_POST['description'];
+
+    $sql = "INSERT INTO projects (user_id, title, description) 
+            VALUES ('$user_id', '$title', '$desc')";
+    mysqli_query($conn, $sql);
+}
+
+// Fetch Projects
+$projects = mysqli_query($conn, "SELECT * FROM projects WHERE user_id='$user_id'");
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            margin: 0;
+        }
+
+        header {
+            background: #007BFF;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .project-form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #28a745;
+            color: white;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        .projects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+        }
+
+        .logout {
+            color: white;
+            text-decoration: none;
+            background: red;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>Welcome, <?php echo $username; ?></h2>
+    <a href="logout.html" class="logout">Logout</a>
+</header>
+
+<div class="container">
+
+    <!-- Add Project -->
+    <div class="project-form">
+        <h3>Create New Project</h3>
+        <form method="POST">
+            <input type="text" name="title" placeholder="Project Title" required>
+            <textarea name="description" placeholder="Project Description"></textarea>
+            <button type="submit" name="add_project">Add Project</button>
+        </form>
+    </div>
+
+    <!-- Project List -->
+    <div class="projects">
+        <?php while($row = mysqli_fetch_assoc($projects)) { ?>
+            <div class="card">
+                <h3><?php echo $row['title']; ?></h3>
+                <p><?php echo $row['description']; ?></p>
+                <a href="project.html">View</a>
+            </div>
+        <?php } ?>
+    </div>
+
+</div>
+
+</body>
+</html>

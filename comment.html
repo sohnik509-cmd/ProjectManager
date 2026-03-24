@@ -1,0 +1,120 @@
+<?php
+include 'db.php';
+session_start();
+
+if(!isset($_SESSION['user_id'])){
+    header("Location: index.php");
+    exit();
+}
+
+$task_id = $_GET['task_id'];
+
+// Add Comment
+if(isset($_POST['add_comment'])){
+    $comment = $_POST['comment'];
+
+    mysqli_query($conn, "INSERT INTO comments (task_id, comment) 
+                         VALUES ('$task_id', '$comment')");
+}
+
+// Fetch Comments
+$comments = mysqli_query($conn, "SELECT * FROM comments WHERE task_id='$task_id'");
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Task Comments</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f4f6f8;
+    margin: 0;
+}
+
+header {
+    background: #007BFF;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.container {
+    padding: 20px;
+}
+
+.form-box {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    background: #28a745;
+    color: white;
+    padding: 8px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #218838;
+}
+
+.comment-card {
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.back {
+    color: white;
+    text-decoration: none;
+}
+</style>
+
+</head>
+<body>
+
+<header>
+    <h2>Task Comments</h2>
+    <a href="javascript:history.back()" class="back">Back</a>
+</header>
+
+<div class="container">
+
+    <!-- Add Comment -->
+    <div class="form-box">
+        <h3>Add Comment</h3>
+        <form method="POST">
+            <input type="text" name="comment" placeholder="Write your comment..." required>
+            <button name="add_comment">Add Comment</button>
+        </form>
+    </div>
+
+    <!-- Comments List -->
+    <?php while($c = mysqli_fetch_assoc($comments)) { ?>
+        <div class="comment-card">
+            <?php echo $c['comment']; ?>
+        </div>
+    <?php } ?>
+
+</div>
+
+</body>
+</html>
